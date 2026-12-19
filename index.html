@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora de Férias</title>
+<meta name="description" content="Calcule quanto guardar das férias e quanto do 1/3 pode usar. Tudo é calculado no seu celular.">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Férias">
+<!-- Privacidade: esta página não faz nenhuma requisição externa. Não há servidor, banco de dados,
+     cookies, analytics nem fontes de terceiros. Tudo é calculado no próprio aparelho. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<style>
+:root{
+  --bg:#0a0a0c; --card:#1c1c1e; --card2:#2c2c2e; --txt:#f2f2f7; --sub:#8e8e93; --linha:#38383a;
+  --verde:#30d158; --verm:#ff453a; --azul:#0a84ff; --amarelo:#ffd60a;
+  --campo:#000; --raio:16px;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#f2f2f7; --card:#fff; --card2:#f2f2f7; --txt:#1c1c1e; --sub:#6e6e73; --linha:#d1d1d6;
+         --verde:#1f8a3c; --verm:#d1302a; --azul:#0062cc; --amarelo:#b38600; --campo:#f2f2f7; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.35}
+main{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))}
+h1{font-size:26px;margin:6px 4px 2px;font-weight:700;letter-spacing:-.3px}
+.priv{display:flex;gap:8px;align-items:flex-start;margin:6px 4px 16px;color:var(--sub);font-size:14px}
+.priv svg{flex:none;margin-top:1px}
+.card{background:var(--card);border-radius:var(--raio);padding:14px 16px;margin-bottom:12px}
+.tit{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;margin-bottom:8px}
+.tit svg{flex:none}
+.verde{color:var(--verde)} .verm{color:var(--verm)} .azul{color:var(--azul)} .amar{color:var(--amarelo)}
+label.row{display:block;padding:8px 0;border-top:1px solid var(--linha)}
+label.row:first-of-type{border-top:0}
+.lbl{display:block;color:var(--sub);font-size:13px;letter-spacing:.3px;margin-bottom:6px;text-transform:uppercase}
+input{width:100%;font:inherit;font-size:20px;color:var(--txt);background:var(--campo);border:1px solid var(--linha);
+  border-radius:12px;padding:11px 12px;outline:none;appearance:none;-webkit-appearance:none;min-height:48px}
+input:focus{border-color:var(--azul);box-shadow:0 0 0 3px color-mix(in srgb,var(--azul) 25%,transparent)}
+input.valor{text-align:right;font-variant-numeric:tabular-nums}
+input[type=date]{font-size:17px}
+input::placeholder{color:var(--sub);opacity:.7}
+.datas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.datas label{min-width:0}
+input{min-width:0;max-width:100%}
+input[type=date]{display:block;padding:11px 10px}
+@media (max-width:370px){.datas{grid-template-columns:minmax(0,1fr)}}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.dias{margin-top:8px;color:var(--sub);font-size:14px}
+.dias.erro{color:var(--verm)}
+.tot{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;padding:4px 0}
+.tot small{display:block;font-size:13px;margin-bottom:3px}
+.tot b{font-size:clamp(13px,4vw,16px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.linhaR{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid var(--linha)}
+.linhaR:first-child{border-top:0}
+.linhaR span{color:var(--txt)} .linhaR .seta{color:var(--sub)}
+.linhaR b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.total b{font-size:19px}
+.destaque{background:color-mix(in srgb,var(--verde) 14%,var(--card));border-left:5px solid var(--verde)}
+.destaque .grande{font-size:32px;font-weight:700;color:var(--verde);font-variant-numeric:tabular-nums;margin:2px 0}
+.nota{color:var(--sub);font-size:13px;margin-top:6px}
+.aviso{color:var(--verm);font-size:14px;margin-top:6px}
+.vazio{color:var(--sub);font-size:15px;padding:6px 0}
+.botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
+button{font:inherit;font-weight:600;font-size:16px;border:0;border-radius:14px;padding:14px 10px;min-height:52px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;background:var(--azul)}
+button.sec{background:var(--card);color:var(--txt);border:1px solid var(--linha)}
+button.limpar{grid-column:1/-1;background:transparent;color:var(--verm);border:1px solid var(--linha)}
+button:disabled{opacity:.4}
+button:active{transform:scale(.98)}
+details{background:var(--card);border-radius:var(--raio);padding:12px 16px;margin-bottom:12px;color:var(--sub);font-size:14px}
+details summary{cursor:pointer;color:var(--txt);font-weight:600;font-size:15px}
+details ol,details ul{padding-left:20px;margin:8px 0}
+footer{text-align:center;color:var(--sub);font-size:12px;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+  background:var(--card2);color:var(--txt);padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;
+  box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:15px;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Calculadora de Férias</h1>
+  <div class="priv">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    <span>Seus valores ficam só neste celular. Nada é enviado ou salvo.</span>
+  </div>
+
+  <section class="card">
+    <label class="row"><span class="lbl">Nome (opcional)</span>
+      <input id="nome" type="text" maxlength="60" autocomplete="off" placeholder="Aparece no PDF"></label>
+  </section>
+
+  <section class="card">
+    <div class="tit"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--amarelo)" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Período das férias</div>
+    <div class="datas">
+      <label><span class="lbl">Início</span><input id="ini" type="date"></label>
+      <label><span class="lbl">Fim</span><input id="fim" type="date"></label>
+    </div>
+    <div id="dias" class="dias"></div>
+  </section>
+
+  <section class="card">
+    <div class="tit"><svg width="26" height="22" viewBox="0 0 26 20" fill="none" stroke="var(--verde)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17l7-7 5 4 9-10"/><path d="M16 4h7v7"/></svg>Proventos</div>
+    <label class="row"><span class="lbl">FERIAS</span>
+      <input id="ferias" class="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+    <label class="row"><span class="lbl">1/3 DE FERIAS</span>
+      <input id="terco" class="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+  </section>
+
+  <section class="card">
+    <div class="tit"><svg width="26" height="22" viewBox="0 0 26 20" fill="none" stroke="var(--verm)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3l7 7 5-4 9 10"/><path d="M16 16h7V9"/></svg>Descontos</div>
+    <label class="row"><span class="lbl">PROVISAO DE DESCONTO INSS</span>
+      <input id="inss" class="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+    <label class="row"><span class="lbl">IRRF - FERIAS</span>
+      <input id="irrf" class="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+  </section>
+
+  <section class="card">
+    <div class="tot">
+      <div><small class="azul">Salário Líquido</small><b id="vLiq" class="azul">R$ 0,00</b></div>
+      <div><small class="verde">Proventos</small><b id="vProv" class="verde">R$ 0,00</b></div>
+      <div><small class="verm">Descontos</small><b id="vDesc" class="verm">R$ 0,00</b></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="tit azul">Quanto guardar</div>
+    <div id="meses"><div class="vazio">Preencha FERIAS e 1/3 DE FERIAS para calcular.</div></div>
+    <div class="linhaR total"><span><b>Total a guardar</b></span><b id="vTotal" class="azul">—</b></div>
+  </section>
+
+  <section class="card destaque">
+    <div class="tit verde" style="margin-bottom:0">Pode usar</div>
+    <div class="grande" id="vTerco">—</div>
+    <div class="nota" style="margin-top:0">1/3 de férias, já sem os descontos</div>
+  </section>
+
+  <div id="conf" class="nota" style="margin:0 6px 4px"></div>
+  <div id="aviso" class="aviso" style="margin:0 6px 10px"></div>
+
+  <div class="botoes">
+    <button id="bShare" type="button" disabled>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4M12 2v14"/></svg>
+      Compartilhar</button>
+    <button id="bPdf" type="button" class="sec" disabled>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>
+      Salvar PDF</button>
+    <button id="bLimpar" type="button" class="limpar">Limpar tudo</button>
+  </div>
+
+  <details>
+    <summary>Onde acho esses valores?</summary>
+    <ul>
+      <li>No holerite de férias: copie os valores das linhas <b>FERIAS</b>, <b>1/3 DE FERIAS</b>, <b>PROVISAO DE DESCONTO INSS</b> e <b>IRRF - FERIAS</b>.</li>
+      <li>O "Índ." da linha FERIAS é o número de dias de férias.</li>
+      <li>Salário Líquido, Proventos e Descontos a página calcula sozinha. A BASE IRRF não precisa.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>Como foi calculado</summary>
+    <ol>
+      <li>Fator líquido = Salário líquido ÷ Proventos.</li>
+      <li>Valor do dia = FERIAS ÷ dias de férias.</li>
+      <li>Guardar = valor do dia × dias do mês × fator.</li>
+      <li>1/3 livre = 1/3 DE FERIAS × fator.</li>
+    </ol>
+    Os descontos são divididos de forma proporcional. Os holerites seguintes podem variar alguns reais.
+  </details>
+
+  <details>
+    <summary>Como confirmar que nada é enviado</summary>
+    Depois de abrir esta página, ligue o <b>modo avião</b> e faça o cálculo. Funciona sem internet porque tudo acontece no seu celular. Ao fechar a página, os valores somem.
+  </details>
+
+  <footer>Calculadora de Férias · versão web 1.0</footer>
+</main>
+<div id="toast" class="toast"></div>
+
+<script>
+"use strict";
+/* ================== utilidades ================== */
+const $ = id => document.getElementById(id);
+const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const arred2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
+
+function brl(v){
+  const neg = v < 0; let c = Math.round(Math.abs(v) * 100);
+  const reais = Math.floor(c / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return (neg ? "-" : "") + "R$ " + reais + "," + String(c % 100).padStart(2, "0");
+}
+function brlSemSimbolo(v){ return brl(v).replace("R$ ", ""); }
+
+/* aceita "6.683,61", "6683,61", "6683.61", "R$ 6.683,61" */
+function lerValor(txt){
+  let s = (txt || "").replace(/[^\d.,]/g, "");
+  if (!s) return null;
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  const v = parseFloat(s);
+  return isNaN(v) ? null : v;
+}
+
+function dataISO(d){ return d.toISOString().slice(0, 10); }
+function lerData(s){ if (!s) return null; const [y, m, d] = s.split("-").map(Number); return {d, m, y}; }
+function dataBR(x){ return String(x.d).padStart(2,"0") + "/" + String(x.m).padStart(2,"0") + "/" + x.y; }
+function diasNoMes(m, y){ return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+
+/* ================== cálculo (mesma lógica do app Windows) ================== */
+function calcular(e){
+  const c = { erro: 0, meses: [] };
+  c.proventos = e.ferias + e.terco;
+  c.descontos = e.inss + e.irrf;
+  c.liquido = arred2(c.proventos - c.descontos);
+  if (!e.ini || !e.fim) { c.erro = 4; return c; }
+  const a = Date.UTC(e.ini.y, e.ini.m - 1, e.ini.d), b = Date.UTC(e.fim.y, e.fim.m - 1, e.fim.d);
+  c.totalDias = Math.round((b - a) / 86400000) + 1;
+  if (c.totalDias <= 0) { c.erro = 2; return c; }
+  if (c.totalDias > 92) { c.erro = 3; return c; }
+
+  let d = e.ini.d, m = e.ini.m, y = e.ini.y, resta = c.totalDias;
+  while (resta > 0) {
+    if (c.meses.length === 3) { c.erro = 3; return c; }
+    const n = Math.min(resta, diasNoMes(m, y) - d + 1);
+    c.meses.push({ mes: m, ano: y, dias: n });
+    resta -= n; d = 1; if (++m > 12) { m = 1; y++; }
+  }
+  if (!(e.ferias > 0) || !(c.proventos > 0)) { c.erro = 1; return c; }
+
+  c.fator = c.liquido / c.proventos;
+  const porDia = e.ferias / c.totalDias;
+  c.tercoLiquido = arred2(e.terco * c.fator);
+  let soma = c.tercoLiquido;
+  for (const mm of c.meses) { mm.guardar = arred2(porDia * mm.dias * c.fator); soma += mm.guardar; }
+  const ult = c.meses[c.meses.length - 1];
+  ult.guardar = arred2(ult.guardar + (c.liquido - soma));   /* centavos do arredondamento */
+  c.totalGuardar = arred2(c.meses.reduce((s, mm) => s + mm.guardar, 0));
+  return c;
+}
+
+/* ================== tela ================== */
+let atual = null, entradaAtual = null;
+
+function entrada(){
+  return {
+    nome: $("nome").value.trim(),
+    ini: lerData($("ini").value), fim: lerData($("fim").value),
+    ferias: lerValor($("ferias").value), terco: lerValor($("terco").value),
+    inss: lerValor($("inss").value) || 0, irrf: lerValor($("irrf").value) || 0,
+  };
+}
+
+function atualizar(){
+  const e = entrada();
+  const okValores = e.ferias !== null && e.terco !== null;
+  const c = calcular({ ...e, ferias: e.ferias || 0, terco: e.terco || 0 });
+
+  $("vProv").textContent = brl(c.proventos);
+  $("vDesc").textContent = brl(c.descontos);
+  $("vLiq").textContent = brl(c.liquido);
+
+  const dEl = $("dias");
+  dEl.className = "dias";
+  if (c.erro === 4) dEl.textContent = "Escolha as datas de início e fim.";
+  else if (c.erro === 2) { dEl.textContent = "A data de fim está antes da data de início."; dEl.className = "dias erro"; }
+  else if (c.erro === 3) { dEl.textContent = "Período muito longo (passa de 3 meses)."; dEl.className = "dias erro"; }
+  else dEl.textContent = c.totalDias + (c.totalDias === 1 ? " dia" : " dias") + " de férias";
+
+  const ok = c.erro === 0 && okValores;
+  atual = ok ? c : null; entradaAtual = ok ? e : null;
+  $("bShare").disabled = $("bPdf").disabled = !ok;
+
+  const box = $("meses");
+  if (!ok) {
+    box.innerHTML = '<div class="vazio">' + (c.erro === 0 || c.erro === 1 ? "Preencha FERIAS e 1/3 DE FERIAS para calcular." : "Confira as datas das férias.") + "</div>";
+    $("vTotal").textContent = "—"; $("vTerco").textContent = "—";
+    $("conf").textContent = ""; $("aviso").textContent = "";
+    return;
+  }
+  box.innerHTML = "";
+  for (const mm of c.meses) {
+    const div = document.createElement("div"); div.className = "linhaR";
+    const s = document.createElement("span");
+    s.innerHTML = mm.dias + " dias de " + MESES[mm.mes - 1] + ' <span class="seta">→ pagamento de ' + MESES[mm.mes % 12] + "</span>";
+    const b = document.createElement("b"); b.textContent = brl(mm.guardar);
+    div.append(s, b); box.append(div);
+  }
+  $("vTotal").textContent = brl(c.totalGuardar);
+  $("vTerco").textContent = brl(c.tercoLiquido);
+  $("conf").textContent = "Conferência: " + brl(c.totalGuardar) + " + " + brl(c.tercoLiquido) + " = " + brl(c.liquido) + " ✓";
+  const r = e.terco / e.ferias;
+  $("aviso").textContent = (r < 0.30 || r > 0.36) ? "Atenção: o 1/3 não parece ser 1/3 das FERIAS. Confira os valores." : "";
+}
+
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("on"), 2600);
+}
+
+/* ================== compartilhar texto ================== */
+function textoResultado(){
+  const c = atual, e = entradaAtual;
+  let t = (e.nome ? "*Férias de " + e.nome + "*" : "*Minhas férias*") + " (" + c.totalDias + " dias)\n";
+  t += dataBR(e.ini) + " a " + dataBR(e.fim) + "\n\n";
+  t += "Salário líquido recebido: " + brl(c.liquido) + "\n\n*Guardar:*\n";
+  for (const mm of c.meses)
+    t += "• " + mm.dias + " dias de " + MESES[mm.mes - 1] + " → pagamento de " + MESES[mm.mes % 12] + ": " + brl(mm.guardar) + "\n";
+  t += "Total a guardar: " + brl(c.totalGuardar) + "\n\n";
+  t += "*Pode usar (1/3 de férias líquido):* " + brl(c.tercoLiquido);
+  return t;
+}
+
+async function compartilhar(){
+  if (!atual) return;
+  const texto = textoResultado();
+  if (navigator.share) {
+    try { await navigator.share({ text: texto }); return; }
+    catch (err) { if (err && err.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(texto); toast("Resultado copiado. É só colar no WhatsApp."); }
+  catch { prompt("Copie o resultado:", texto); }
+}
+
+/* ================== PDF (gerado no próprio celular) ================== */
+const W_REG = [278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,278,222,556,333,1000,556,556,333,1000,667,333,1000,278,611,278,278,222,222,333,333,350,556,1000,333,1000,500,333,944,278,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500];
+const W_BOLD = [278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,278,278,556,500,1000,556,556,333,1000,667,333,1000,278,611,278,278,278,278,500,500,350,556,1000,333,1000,556,333,944,278,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
+const WINANSI_EXTRA = { 0x2013: 0x96, 0x2014: 0x97, 0x2022: 0x95, 0x2192: 0xBB, 0x201C: 0x93, 0x201D: 0x94 };
+
+function paraWinAnsi(s){
+  const out = [];
+  for (const ch of s) {
+    const c = ch.codePointAt(0);
+    if (c < 0x80 || (c >= 0xA0 && c <= 0xFF)) out.push(c);
+    else out.push(WINANSI_EXTRA[c] || 0x3F);
+  }
+  return out;
+}
+function largura(s, negrito, tam){
+  const t = negrito ? W_BOLD : W_REG;
+  return paraWinAnsi(s).reduce((a, c) => a + t[c], 0) * tam / 1000;
+}
+
+function gerarPDF(c, e){
+  const W = 595.28, H = 841.89, M = 56, XD = W - M;
+  const PRETO=[.12,.12,.12], CINZA=[.45,.45,.45], BRANCO=[1,1,1], VERDE=[.12,.55,.24], VERM=[.78,.18,.16], AZUL=[.08,.35,.78];
+  const partes = [];   /* bytes do conteúdo */
+  const put = s => { for (let i = 0; i < s.length; i++) partes.push(s.charCodeAt(i) & 0xFF); };
+  const f = n => (Math.round(n * 100) / 100).toString();
+  const cor = (c, op) => f(c[0]) + " " + f(c[1]) + " " + f(c[2]) + " " + op + " ";
+
+  function texto(x, y, s, negrito, tam, c, alinh){
+    if (alinh === 1) x -= largura(s, negrito, tam);
+    else if (alinh === 2) x -= largura(s, negrito, tam) / 2;
+    put("BT /" + (negrito ? "F2" : "F1") + " " + f(tam) + " Tf " + cor(c, "rg") + f(x) + " " + f(y) + " Td (");
+    for (const b of paraWinAnsi(s)) {
+      if (b === 0x28 || b === 0x29 || b === 0x5C) partes.push(0x5C);
+      partes.push(b);
+    }
+    put(") Tj ET\n");
+  }
+  const ret = (x, y, w, h, c) => put(cor(c, "rg") + f(x) + " " + f(y) + " " + f(w) + " " + f(h) + " re f\n");
+  const lin = (x1, y, x2, c, e) => put(cor(c, "RG") + f(e) + " w " + f(x1) + " " + f(y) + " m " + f(x2) + " " + f(y) + " l S\n");
+
+  let y;
+  ret(0, H - 110, W, 110, AZUL);
+  texto(M, H - 58, "Cálculo de Férias", 1, 24, BRANCO, 0);
+  if (e.nome) texto(M, H - 84, e.nome, 0, 13, BRANCO, 0);
+
+  y = H - 145;
+  texto(M, y, "Período das férias: " + dataBR(e.ini) + " a " + dataBR(e.fim) + " (" + c.totalDias + " dias)", 0, 11.5, PRETO, 0);
+
+  y -= 38;
+  texto(M, y, "Proventos", 1, 12, VERDE, 0); lin(M, y - 6, XD, VERDE, .8);
+  y -= 24; texto(M, y, "FERIAS", 0, 11, PRETO, 0); texto(XD, y, brl(e.ferias), 0, 11, PRETO, 1);
+  y -= 20; texto(M, y, "1/3 DE FERIAS", 0, 11, PRETO, 0); texto(XD, y, brl(e.terco), 0, 11, PRETO, 1);
+
+  y -= 34;
+  texto(M, y, "Descontos", 1, 12, VERM, 0); lin(M, y - 6, XD, VERM, .8);
+  y -= 24; texto(M, y, "PROVISAO DE DESCONTO INSS", 0, 11, PRETO, 0); texto(XD, y, brl(e.inss), 0, 11, PRETO, 1);
+  y -= 20; texto(M, y, "IRRF - FERIAS", 0, 11, PRETO, 0); texto(XD, y, brl(e.irrf), 0, 11, PRETO, 1);
+
+  y -= 30;
+  const cw = (XD - M - 20) / 3, ch = 52;
+  [["Salário Líquido", c.liquido, AZUL], ["Proventos", c.proventos, VERDE], ["Descontos", c.descontos, VERM]]
+    .forEach(([t, v, k], i) => {
+      const bx = M + i * (cw + 10);
+      ret(bx, y - ch, cw, ch, [.95, .95, .96]);
+      texto(bx + cw / 2, y - 20, t, 0, 10, k, 2);
+      texto(bx + cw / 2, y - 40, brl(v), 1, 13, k, 2);
+    });
+  y -= ch;
+
+  y -= 40;
+  texto(M, y, "Quanto guardar", 1, 12, AZUL, 0); lin(M, y - 6, XD, AZUL, .8);
+  y -= 24;
+  for (const mm of c.meses) {
+    texto(M, y, mm.dias + " dias de " + MESES[mm.mes - 1] + "  →  pagamento de " + MESES[mm.mes % 12], 0, 11, PRETO, 0);
+    texto(XD, y, brl(mm.guardar), 1, 11, PRETO, 1);
+    y -= 20;
+  }
+  lin(M, y + 12, XD, [.8, .8, .8], .5);
+  y -= 4;
+  texto(M, y, "Total a guardar", 1, 11.5, AZUL, 0); texto(XD, y, brl(c.totalGuardar), 1, 12, AZUL, 1);
+
+  y -= 30;
+  const bh = 62;
+  ret(M, y - bh, XD - M, bh, [.90, .96, .91]); ret(M, y - bh, 5, bh, VERDE);
+  texto(M + 20, y - 24, "Pode usar", 1, 12, VERDE, 0);
+  texto(M + 20, y - 44, "1/3 de férias, já sem os descontos", 0, 10.5, CINZA, 0);
+  texto(XD - 18, y - 39, brl(c.tercoLiquido), 1, 20, VERDE, 1);
+  y -= bh;
+
+  y -= 28;
+  texto(M, y, "Conferência: " + brl(c.totalGuardar) + " (guardar) + " + brl(c.tercoLiquido) + " (1/3) = " + brl(c.liquido) + " (salário líquido)", 0, 9.5, CINZA, 0);
+
+  y -= 34; texto(M, y, "Como foi calculado", 1, 10, CINZA, 0);
+  y -= 16; texto(M, y, "1. Fator líquido = Salário líquido ÷ Proventos.", 0, 9.5, CINZA, 0);
+  y -= 14; texto(M, y, "2. Valor do dia = FERIAS ÷ dias de férias.", 0, 9.5, CINZA, 0);
+  y -= 14; texto(M, y, "3. Guardar = valor do dia × dias do mês × fator. 1/3 livre = 1/3 DE FERIAS × fator.", 0, 9.5, CINZA, 0);
+  y -= 14; texto(M, y, "Os descontos foram divididos de forma proporcional; os holerites seguintes podem variar um pouco.", 0, 9.5, CINZA, 0);
+
+  const agora = new Date();
+  const ger = String(agora.getDate()).padStart(2,"0") + "/" + String(agora.getMonth()+1).padStart(2,"0") + "/" + agora.getFullYear()
+            + " às " + String(agora.getHours()).padStart(2,"0") + ":" + String(agora.getMinutes()).padStart(2,"0");
+  lin(M, 48, XD, [.85, .85, .85], .5);
+  texto(M, 34, "Gerado em " + ger + " pela Calculadora de Férias", 0, 8.5, CINZA, 0);
+
+  /* ---- montagem dos objetos ---- */
+  const conteudo = Uint8Array.from(partes);
+  const arq = []; let tam = 0; const off = [];
+  const add = s => { const b = typeof s === "string" ? Uint8Array.from(s, ch => ch.charCodeAt(0) & 0xFF) : s; arq.push(b); tam += b.length; };
+  add("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  off[1] = tam; add("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  off[2] = tam; add("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+  off[3] = tam; add("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + W + " " + H + "] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>\nendobj\n");
+  off[4] = tam; add("4 0 obj\n<< /Length " + conteudo.length + " >>\nstream\n"); add(conteudo); add("\nendstream\nendobj\n");
+  off[5] = tam; add("5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n");
+  off[6] = tam; add("6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n");
+  off[7] = tam; add("7 0 obj\n<< /Title (Calculo de Ferias) /Producer (Calculadora de Ferias web 1.0) >>\nendobj\n");
+  const xref = tam;
+  let x = "xref\n0 8\n0000000000 65535 f \n";
+  for (let i = 1; i <= 7; i++) x += String(off[i]).padStart(10, "0") + " 00000 n \n";
+  x += "trailer\n<< /Size 8 /Root 1 0 R /Info 7 0 R >>\nstartxref\n" + xref + "\n%%EOF\n";
+  add(x);
+  return new Blob(arq, { type: "application/pdf" });
+}
+
+function nomeArquivo(e){
+  const limpo = (e.nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, "_");
+  const d = String(e.ini.d).padStart(2,"0") + "-" + String(e.ini.m).padStart(2,"0") + "-" + e.ini.y;
+  return "Ferias_" + (limpo ? limpo + "_" : "") + d + ".pdf";
+}
+
+async function salvarPDF(){
+  if (!atual) return;
+  const blob = gerarPDF(atual, entradaAtual);
+  const nome = nomeArquivo(entradaAtual);
+  const file = new File([blob], nome, { type: "application/pdf" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: nome }); return; }
+    catch (err) { if (err && err.name === "AbortError") return; }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = nome;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  toast("PDF salvo em Downloads.");
+}
+
+/* ================== eventos ================== */
+function formatarCampo(ev){
+  const v = lerValor(ev.target.value);
+  if (v !== null) ev.target.value = brlSemSimbolo(v);
+}
+for (const id of ["ferias", "terco", "inss", "irrf"]) {
+  $(id).addEventListener("input", atualizar);
+  $(id).addEventListener("blur", formatarCampo);
+}
+for (const id of ["nome", "ini", "fim"]) $(id).addEventListener("input", atualizar);
+$("ini").addEventListener("change", () => {
+  /* ao escolher o início, sugere 30 dias se o fim estiver vazio ou antes do início */
+  const i = lerData($("ini").value), f = lerData($("fim").value);
+  if (i && (!f || Date.UTC(f.y, f.m - 1, f.d) < Date.UTC(i.y, i.m - 1, i.d))) {
+    $("fim").value = dataISO(new Date(Date.UTC(i.y, i.m - 1, i.d + 29)));
+  }
+  atualizar();
+});
+$("bShare").addEventListener("click", compartilhar);
+$("bPdf").addEventListener("click", salvarPDF);
+$("bLimpar").addEventListener("click", () => {
+  for (const id of ["nome", "ini", "fim", "ferias", "terco", "inss", "irrf"]) $(id).value = "";
+  atualizar(); window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+atualizar();
+
+/* funciona sem internet depois da primeira visita (não guarda nenhum dado digitado) */
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
